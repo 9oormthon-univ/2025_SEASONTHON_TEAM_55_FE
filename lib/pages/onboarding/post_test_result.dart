@@ -2,25 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 import 'package:pin_grow/model/user_model.dart';
-import 'package:pin_grow/service/secure_storage.dart';
-import 'package:pin_grow/view_model/auth_state.dart';
+import 'package:pin_grow/providers/onboarding_providers.dart';
 import 'package:pin_grow/view_model/auth_view_model.dart';
 
-Map<UserType, Map<String, dynamic>> user_type_resource = {
-  UserType.conservative: {
+Map<RiskLevel, Map<String, dynamic>> user_type_resource = {
+  RiskLevel.conservative: {
     'TYPE_NAME': '안정형',
     'IMAGE_URL': 'assets/characters/research_step_3_conservative.png',
     'COMMENT': '이 성향은 예금, 적금 수준의 수익을 기대해요.\n작은 원금 손실도 감내하기 어려운 유형입니다.',
     'PERCENT': 'N',
     'COLOR': 0xff3EB185,
   },
-  UserType.cautious: {
+  RiskLevel.cautious: {
     'TYPE_NAME': '안정추구형',
     'IMAGE_URL': 'assets/characters/research_step_3_cautious.png',
     'COMMENT':
@@ -28,7 +25,7 @@ Map<UserType, Map<String, dynamic>> user_type_resource = {
     'PERCENT': 'N',
     'COLOR': 0xff66B3D5,
   },
-  UserType.balanced: {
+  RiskLevel.balanced: {
     'TYPE_NAME': '위험중립형',
     'IMAGE_URL': 'assets/characters/research_step_3_balanced.png',
     'COMMENT':
@@ -36,7 +33,7 @@ Map<UserType, Map<String, dynamic>> user_type_resource = {
     'PERCENT': 'N',
     'COLOR': 0xffFAD44B,
   },
-  UserType.growth: {
+  RiskLevel.growth: {
     'TYPE_NAME': '적극투자형',
     'IMAGE_URL': 'assets/characters/research_step_3_growth.png',
     'COMMENT':
@@ -44,7 +41,7 @@ Map<UserType, Map<String, dynamic>> user_type_resource = {
     'PERCENT': 'N',
     'COLOR': 0xffFC950E,
   },
-  UserType.aggresive: {
+  RiskLevel.aggresive: {
     'TYPE_NAME': '공격투자형',
     'IMAGE_URL': 'assets/characters/research_step_3_aggresive.png',
     'COMMENT':
@@ -62,7 +59,7 @@ class PostTestResultPage extends StatefulHookConsumerWidget {
 }
 
 class _PostTestResultPageState extends ConsumerState<PostTestResultPage> {
-  //UserType type = UserType.conservative;
+  //RiskLevel type = RiskLevel.conservative;
 
   Future loading() async {
     //투자 성향 별 회원별 퍼센트 갱신 및 캐싱
@@ -70,7 +67,7 @@ class _PostTestResultPageState extends ConsumerState<PostTestResultPage> {
      * int i = 0;
     Timer.periodic(Duration(seconds: 1), (timer) {
       setState(() {
-        type = UserType.values[++i];
+        type = RiskLevel.values[++i];
         print(type);
         if (i == 5) timer.cancel;
       });
@@ -88,6 +85,7 @@ class _PostTestResultPageState extends ConsumerState<PostTestResultPage> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authViewModelProvider);
+    final String? path = ref.watch(pathAfterResearchProvider);
 
     return Container(
       height: MediaQuery.of(context).size.height,
@@ -284,40 +282,37 @@ class _PostTestResultPageState extends ConsumerState<PostTestResultPage> {
                           Container(
                             width: 180.w,
                             height: 75.h,
-                            child: Expanded(
-                              child: Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceAround,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${authState.user?.goal}',
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                      color: Color(0xff252525),
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w400,
-                                    ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${authState.user?.goal}',
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: Color(0xff252525),
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w400,
                                   ),
-                                  Text(
-                                    '${NumberFormat.decimalPattern().format(authState.user?.goal_money)} 원',
-                                    style: TextStyle(
-                                      color: Color(0xff252525),
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w400,
-                                    ),
+                                ),
+                                Text(
+                                  '${NumberFormat.decimalPattern().format(authState.user?.goal_money)} 원',
+                                  style: TextStyle(
+                                    color: Color(0xff252525),
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w400,
                                   ),
-                                  Text(
-                                    '${authState.user?.goal_period == 49 ? '5년 이상' : '${authState.user?.goal_period} 개월'}',
-                                    style: TextStyle(
-                                      color: Color(0xff252525),
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w400,
-                                    ),
+                                ),
+                                Text(
+                                  '${authState.user?.goal_period == 49 ? '5년 이상' : '${authState.user?.goal_period} 개월'}',
+                                  style: TextStyle(
+                                    color: Color(0xff252525),
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w400,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -331,7 +326,7 @@ class _PostTestResultPageState extends ConsumerState<PostTestResultPage> {
 
           GestureDetector(
             onTap: () {
-              GoRouter.of(context).go('/home');
+              GoRouter.of(context).push(path ?? '/home');
             },
             child: Container(
               width: 347.w,

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 import 'package:pin_grow/providers/onboarding_providers.dart';
-import 'package:pin_grow/service/secure_storage.dart';
 import 'package:pin_grow/view_model/auth_state.dart';
 import 'package:pin_grow/view_model/auth_view_model.dart';
 
@@ -88,7 +87,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                 print('[DEBUG:SIGNIN] ${authState.toJson()}');
                 if (authState.status == AuthStatus.unauthenticated ||
                     authState.status == AuthStatus.error) {
-                  await authViewModel.kakaoLogin().then((value) async {
+                  await authViewModel.login().then((value) async {
                     //await authViewModel.getUser();
 
                     print(
@@ -115,7 +114,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
                       print(researchComplete);
                       if (researchComplete ?? false) {
-                        GoRouter.of(context).go('/policy_list');
+                        GoRouter.of(context).go('/home');
                       } else {
                         ref.read(selectedIndexProvider.notifier).setIndex(1);
                         ref

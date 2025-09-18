@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
+import 'package:pin_grow/model/data_lists.dart';
 import 'package:pin_grow/model/user_model.dart';
+import 'package:pin_grow/providers/onboarding_providers.dart';
 import 'package:pin_grow/service/secure_storage.dart';
+import 'package:pin_grow/view_model/api_view_model.dart';
 import 'package:pin_grow/view_model/auth_state.dart';
 import 'package:pin_grow/view_model/auth_view_model.dart';
 
@@ -19,14 +20,58 @@ class LoadingEmotionPage extends StatefulHookConsumerWidget {
 }
 
 class _LoadingEmotionPageState extends ConsumerState<LoadingEmotionPage> {
+  Timer? _timer;
+  int i = 0;
+
   Future loading() async {
     // 투자 성향 분석 로딩 대체 timer
-    Timer(Duration(milliseconds: 3000), () async {
-      UserType type = UserType.conservative;
 
-      await ref.read(authViewModelProvider.notifier).modifyUserType(type);
+    _timer = Timer.periodic(Duration(milliseconds: 500), (timer) async {
+      setState(() {
+        i = (i + 1) % 3;
+      });
+    });
 
-      /**final authState = ref.watch(authViewModelProvider);
+    Future.delayed(Duration(seconds: 3), () async {
+      final authState = await ref.read(authViewModelProvider.notifier);
+      final surveyResult = await ref.read(surveyViewModelProvider.notifier);
+
+      final int selectedIndexStep1 = ref.read(researchResultStep1Provider);
+      final int selectedIndexStep2 = ref.read(researchResultStep2Provider);
+      final List<bool> selectedIndexStep3 = ref.read(
+        researchResultStep3Provider,
+      );
+      final double selectedIndexStep4 = ref.read(researchResultStep4Provider);
+      final String? resultOfStep5_goal = ref.read(
+        researchResultStep5_goalProvider,
+      );
+      final String? resultOfStep5_money = ref.read(
+        researchResultStep5_moneyProvider,
+      );
+
+      await surveyResult.completeSurvey(
+        investmentMethod: selectedIndexStep1,
+        lossTolerance: selectedIndexStep2,
+        preferredInvestmentTypes: selectedIndexStep3,
+        investmentPeriod: selectedIndexStep4.round(),
+        investmentGoal: resultOfStep5_goal ?? '',
+        targetAmount:
+            int.tryParse(resultOfStep5_money!.replaceAll(',', '')) ?? 0,
+      );
+
+      RiskLevel type = await ref
+          .read(surveyViewModelProvider.notifier)
+          .getRiskLevel();
+
+      await authState.modifyUserType(type);
+      if (mounted) {
+        GoRouter.of(context).go('/post_test_result');
+      }
+
+      _timer?.cancel();
+    });
+
+    /**final authState = ref.watch(authViewModelProvider);
 
       
       final user = UserModel(
@@ -51,8 +96,8 @@ class _LoadingEmotionPageState extends ConsumerState<LoadingEmotionPage> {
             ).toRawJson()!,
       );
  */
-      GoRouter.of(context).go('/loading_policy');
-    });
+
+    //GoRouter.of(context).go('/loading_policy');
 
     //성향 분류 후 데이터 캐싱 필요
   }
@@ -65,8 +110,16 @@ class _LoadingEmotionPageState extends ConsumerState<LoadingEmotionPage> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+
+    _timer?.cancel();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final user = ref.read(authViewModelProvider).user;
+
     return Container(
       height: MediaQuery.of(context).size.height,
       width: MediaQuery.of(context).size.width,
@@ -102,6 +155,15 @@ class _LoadingEmotionPageState extends ConsumerState<LoadingEmotionPage> {
                   TextSpan(text: ' 님의 \n성향을 분석중입니다'),
                 ],
               ),
+            ),
+          ),
+
+          Container(
+            margin: EdgeInsets.fromLTRB(0, 40.h, 0, 0),
+            child: Image.asset(
+              'assets/characters/onboarding_loading${i + 1}.png',
+              width: 162.w,
+              height: 243.h,
             ),
           ),
         ],

@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
+import 'package:pin_grow/pages/main/chat_bot.dart';
 import 'package:pin_grow/pages/main/goal_modifying.dart';
 import 'package:pin_grow/pages/main/home_page.dart';
+import 'package:pin_grow/pages/main/ipo_page.dart';
+import 'package:pin_grow/pages/main/login_popup.dart';
 import 'package:pin_grow/pages/main/policy_list.dart';
+import 'package:pin_grow/pages/main/product_list.dart';
+import 'package:pin_grow/pages/main/reward.dart';
+import 'package:pin_grow/pages/main/special_products.dart';
 import 'package:pin_grow/pages/onboarding/loading_emotion.dart';
 import 'package:pin_grow/pages/onboarding/loading_policy.dart';
 import 'package:pin_grow/pages/onboarding/post_test_result.dart';
@@ -133,19 +141,93 @@ class MainApp extends HookConsumerWidget {
             pageBuilder: (context, state) =>
                 DialogPage(builder: (_) => GoalModifyingPage()),
           ),
+
+          GoRoute(
+            path: "portfolio_login_popup",
+            name: 'portfolio_login_popup',
+            pageBuilder: (context, state) =>
+                DialogPage(builder: (_) => PortfolioLoginPopup()),
+          ),
         ],
       ),
 
+      /**
+       * 
+      GoRoute(
+        path: "/profile",
+        name: 'profile_page',
+        builder: (context, state) => const ProfilePage(),
+        routes: [
+          
+        ],
+      ),
+       */
       GoRoute(
         path: "/policy_list",
         name: 'policy_list',
         builder: (context, state) => const PolicyListPage(),
+        routes: [
+          GoRoute(
+            path: "policy_login_popup",
+            name: 'policy_login_popup',
+            pageBuilder: (context, state) =>
+                DialogPage(builder: (_) => PolicyLoinPopup()),
+          ),
+        ],
+      ),
+
+      GoRoute(
+        path: "/product_list",
+        name: 'product_list',
+        builder: (context, state) => const ProductListPage(),
+        routes: [
+          GoRoute(
+            path: "product_login_popup",
+            name: 'product_login_popup',
+            pageBuilder: (context, state) =>
+                DialogPage(builder: (_) => ProductLoinPopup()),
+          ),
+        ],
+      ),
+
+      GoRoute(
+        path: "/chat_bot",
+        name: 'chat_bot',
+        pageBuilder: (context, state) =>
+            DialogPage(builder: (_) => ChatBotPage()),
+      ),
+
+      GoRoute(
+        path: "/reward",
+        name: 'reward',
+        builder: (context, state) => RewardPage(),
+      ),
+
+      GoRoute(
+        path: "/special",
+        name: 'special',
+        builder: (context, state) => SpecialProduct(),
+      ),
+
+      GoRoute(
+        path: "/special_web_view",
+        name: 'special_web_view',
+        builder: (context, state) =>
+            SpecialProductWebView(section: state.extra.toString()),
+      ),
+
+      GoRoute(
+        path: "/ipo",
+        name: 'ipo',
+        builder: (context, state) => IPOPage(),
       ),
     ],
   );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    DateTime? _lastPressedAt;
+
     return ScreenUtilInit(
       designSize: const Size(402, 874), // 디자인 시안의 너비, 높이
       minTextAdapt: true,
@@ -153,6 +235,11 @@ class MainApp extends HookConsumerWidget {
       builder: (context, child) {
         return MaterialApp.router(
           routerConfig: router(),
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           theme: ThemeData(
             scaffoldBackgroundColor: Color(0xFFD9D9D9),
             bottomNavigationBarTheme: BottomNavigationBarThemeData(
@@ -170,6 +257,9 @@ class MainApp extends HookConsumerWidget {
               valueIndicatorColor: Color(0x00ffffff),
               padding: EdgeInsets.fromLTRB(10, 5, 5, 10),
               trackHeight: 8.h,
+            ),
+            progressIndicatorTheme: ProgressIndicatorThemeData(
+              color: Color(0xffFFD16F),
             ),
           ),
           builder: (context, child) {
